@@ -144,10 +144,13 @@ select{background:var(--bg);border:1px solid var(--line);border-radius:10px;padd
   <div class="gh">Highlight colour</div>
   <div class="chips" id="accs"></div>
   <div class="gh">Camera</div>
+  <div class="chips" id="frame"><button data-v="916">Reels 9:16</button><button data-v="34">Wide 3:4 (more background)</button></div>
   <div class="chips" id="fit"><button data-v="contain">Fit (whole shot)</button><button data-v="cover">Fill screen</button></div>
   <div class="set" id="zoomRow" style="display:none"><label for="zoom">Zoom <span id="zv"></span></label><input type="range" id="zoom" step="0.05"></div>
   <div class="set"><label for="q">Video quality</label><select id="q"><option value="1080">Full HD 1080p</option><option value="720">HD 720p (smaller files)</option></select></div>
   <div class="info" id="camInfo">Camera not started yet.</div>
+  <div class="gh">Permissions</div>
+  <p class="info" style="margin:0">Your iPhone decides when to ask, not the app. To stop the prompts, open Settings, then Apps, then Safari, and set Camera and Microphone to Allow. In Safari you can also tap the aA button, then Website Settings, and set both to Allow for this site. While it's open, the app keeps the camera and voice tracking running so it doesn't ask again on every tap.</p>
   <div class="gh">Prompter</div>
   <div class="set"><label for="sp">Auto scroll speed</label><input type="range" id="sp" min="0.3" max="5" step="0.1"></div>
   <div class="set"><label for="lang">Speech language</label><select id="lang">
@@ -162,6 +165,7 @@ select{background:var(--bg);border:1px solid var(--line);border-radius:10px;padd
   <h2>Your take</h2>
   <video id="out" controls playsinline></video>
   <div class="row"><button class="btn pri grow" id="save">Save video</button><button class="btn" id="retake">Retake</button></div>
+  <button class="btn bad" id="discard" style="width:100%;margin-top:10px">Discard and quit</button>
   <p class="note">Save video opens the share sheet. Choose <b>Save Video</b> to put it in Photos, then upload it to your Reel from Instagram.</p>
 </div></div>
 
@@ -172,7 +176,7 @@ const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){ret
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let scripts=get('rp.scripts',null);
 if(!scripts){scripts=[{id:'s1',title:'Sample: 3 tips intro',updated:Date.now(),text:"Stop scrolling for a second. Here are three things I wish I knew before I started posting Reels.\n\nOne. Your first two seconds decide everything, so start with the payoff, not the hello.\n\nTwo. Post at the same time every day. Consistency beats perfection.\n\nThree. Talk to one person, not a crowd. Look right here, at the lens, like you're talking to a friend.\n\nFollow for part two."}];put('rp.scripts',scripts)}
-const S=Object.assign({fs:30,ph:34,sp:1.6,mode:'voice',lang:(navigator.language||'en-US'),cd:true,font:'nunito',lh:1.35,ta:'left',theme:'night',acc:'#ffb38a',fit:'contain',q:'1080',zoom:null},get('rp.set',{}));
+const S=Object.assign({fs:30,ph:34,sp:1.6,mode:'voice',lang:(navigator.language||'en-US'),cd:true,font:'nunito',lh:1.35,ta:'left',theme:'night',acc:'#ffb38a',fit:'contain',frame:'916',q:'1080',zoom:null},get('rp.set',{}));
 const FONTS={nunito:['Rounded','Nunito',800],inter:['Clean','Inter',600],lexend:['Easy read','Lexend',500],fraunces:['Soft serif','Fraunces',600],atkinson:['Bold clear','"Atkinson Hyperlegible"',700]};
 const THEMES={night:['Night','rgba(16,18,24,.8)','#f6f5f2'],plum:['Plum','rgba(58,32,52,.82)','#fff2ea'],ocean:['Ocean','rgba(14,40,58,.8)','#eef8ff'],glass:['Glass','rgba(255,255,255,.14)','#ffffff'],day:['Day','rgba(255,251,246,.93)','#1f1b18']};
 const ACCS=['#ffb38a','#5ef0c0','#c9b6ff','#ffe066','#ff8fab','#8fd3ff'];
@@ -233,13 +237,13 @@ function listen(on){
   if(on===listening)return;
   if(on&&!SR){toast(standalone?'Voice tracking isn’t available in the home screen app on this iPhone. Open the page in Safari, or use Auto scroll.':'This browser has no speech recognition. Use Auto scroll or Manual.',6000);return}
   listening=on;$('#lis').classList.toggle('on',on);$('#mic').classList.toggle('on',on);
-  if(on)startRec();else if(rec){try{rec.abort()}catch(e){}rec=null}}
+  if(on&&!rec)startRec()} // the recognizer keeps running once allowed, so iOS doesn't ask again on every tap
 function startRec(){
   rec=new SR();rec.continuous=true;rec.interimResults=true;rec.lang=S.lang;rec.maxAlternatives=1;
-  rec.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=' '+e.results[i][0].transcript;follow(t.split(/\s+/).map(norm).filter(Boolean))};
-  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){listen(false);toast('Speech recognition was blocked. On iPhone, turn on Settings > Siri > Listen for, or allow Speech Recognition for Safari, then try again. Auto scroll still works.',8000)}
+  rec.onresult=e=>{if(!listening)return;let t='';for(let i=0;i<e.results.length;i++)t+=' '+e.results[i][0].transcript;follow(t.split(/\s+/).map(norm).filter(Boolean))};
+  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){listen(false);rec=null;toast('Speech recognition was blocked. On iPhone, turn on Settings > Siri > Listen for, or allow Speech Recognition for Safari, then try again. Auto scroll still works.',8000)}
     else if(e.error==='audio-capture'){toast('The mic is busy. Try again, or switch to Auto scroll.')}};
-  rec.onend=()=>{if(listening)setTimeout(()=>{if(listening){try{rec.start()}catch(e){startRec()}}},120)};
+  rec.onend=()=>{const r=rec;if(r&&!document.hidden)setTimeout(()=>{if(rec===r){try{r.start()}catch(e){}}},120)};
   try{rec.start()}catch(e){}}
 
 /* ---------- auto scroll ---------- */
@@ -250,18 +254,19 @@ function auto(on){cancelAnimationFrame(raf);raf=0;if(!on)return;last=performance
 /* ---------- camera + recording ---------- */
 let stream=null,mr=null,chunks=[],blob=null,t0=0,tick=0,wl=null;
 async function getCam(v){return navigator.mediaDevices.getUserMedia({video:Object.assign({facingMode:'user',frameRate:{ideal:30}},v),audio:{echoCancellation:true,noiseSuppression:true}})}
+const vdims=v=>new Promise(r=>{if(v.videoWidth)return r([v.videoWidth,v.videoHeight]);v.addEventListener('loadedmetadata',()=>r([v.videoWidth,v.videoHeight]),{once:true});setTimeout(()=>r([v.videoWidth,v.videoHeight]),2500)});
 async function camOn(){
-  if(stream)return true;
-  const hi=S.q==='1080'?1920:1280,lo=S.q==='1080'?1080:720;
-  try{
-    stream=await getCam({width:{ideal:lo},height:{ideal:hi},aspectRatio:{ideal:9/16}});
-    let st=stream.getVideoTracks()[0].getSettings();
-    if(Math.max(st.width||0,st.height||0)<hi*.9){ // some iPhones only match landscape presets
-      const alt=await getCam({width:{ideal:hi},height:{ideal:lo}}).catch(()=>null);
-      if(alt){const s2=alt.getVideoTracks()[0].getSettings();
-        if((s2.width||0)*(s2.height||0)>(st.width||0)*(st.height||0)){stream.getTracks().forEach(t=>t.stop());stream=alt;st=s2}else alt.getTracks().forEach(t=>t.stop())}}
-    $('#cam').srcObject=stream;$('#nocam').style.display='none';$('#camBtn').classList.add('on');camInfo();return true}
-  catch(e){$('#nocam').style.display='flex';$('#nocam').textContent='Camera or mic access was blocked. Allow it in Settings > Safari > Camera and Microphone, then tap the camera button.';return false}}
+  if(stream&&stream.getVideoTracks()[0]?.readyState==='live')return true;stream=null;
+  const hi=S.q==='1080'?1920:1280,ar=S.frame==='34'?3/4:9/16,w=Math.round(hi*ar);
+  const tries=[{width:{ideal:w},height:{ideal:hi},aspectRatio:{exact:ar}},{width:{ideal:w},height:{ideal:hi}},{height:{ideal:hi}},{}];
+  const v=$('#cam');
+  for(const c of tries){
+    try{const s2=await getCam(c);v.srcObject=s2;const [vw,vh]=await vdims(v);
+      if(vh>=vw||c===tries[tries.length-1]){stream=s2;break}
+      s2.getTracks().forEach(t=>t.stop()); // a landscape crop on an upright phone looks zoomed in, so try the next option
+    }catch(e){if(e.name==='NotAllowedError'||e.name==='SecurityError')break}}
+  if(!stream){v.srcObject=null;$('#nocam').style.display='flex';$('#nocam').textContent='Camera or mic access was blocked. Allow it in Settings > Apps > Safari > Camera and Microphone, then tap the camera button.';return false}
+  v.srcObject=stream;$('#nocam').style.display='none';$('#camBtn').classList.add('on');camInfo();return true}
 function camInfo(){const t=stream&&stream.getVideoTracks()[0];if(!t)return;const st=t.getSettings();
   let w=st.width,h=st.height;const v=$('#cam');if(v.videoWidth){w=v.videoWidth;h=v.videoHeight}
   const p=Math.min(w,h),tag=p>=1080?'Full HD':p>=720?'HD':'below HD';
@@ -292,18 +297,21 @@ $('#mic').onclick=()=>{if(S.mode==='auto'){const on=!raf;auto(on);$('#mic').clas
 $('#save').onclick=async()=>{if(!blob)return;const ext=blob.type.includes('mp4')?'mp4':'webm';const f=new File([blob],`reel-${new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')}.${ext}`,{type:blob.type});
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove()};
-$('#retake').onclick=()=>{$('#outS').classList.remove('on');pos=0;paint(true)};
+const dropTake=()=>{const o=$('#out');o.pause();if(o.src)URL.revokeObjectURL(o.src);o.removeAttribute('src');o.load();blob=null;chunks=[];$('#outS').classList.remove('on')};
+$('#retake').onclick=()=>{dropTake();pos=0;paint(true)};
+$('#discard').onclick=()=>{const b=$('#discard');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete this take';setTimeout(()=>{b.dataset.sure='';b.textContent='Discard and quit'},3000);return}
+  b.dataset.sure='';b.textContent='Discard and quit';dropTake();$('#pvBack').click()};
 
 /* ---------- prompter view ---------- */
 async function openP(s){if(!s)return;cur=s;renderText(s.text);applyS();show('pv');paint(true);camOn();
   try{wl=await navigator.wakeLock?.request('screen')}catch(e){}}
-$('#pvBack').onclick=()=>{if(mr)stopTake();listen(false);auto(false);camOff();try{wl&&wl.release()}catch(e){}renderList();show('lib')};
+$('#pvBack').onclick=()=>{if(mr)stopTake();listen(false);auto(false);try{wl&&wl.release()}catch(e){}renderList();show('lib')};
 function applyS(){const st=document.documentElement.style,f=FONTS[S.font]||FONTS.nunito,t=THEMES[S.theme]||THEMES.night;
   st.setProperty('--fs',S.fs+'px');st.setProperty('--ph',S.ph+'vh');st.setProperty('--ff',f[1]+',system-ui,sans-serif');st.setProperty('--fw',f[2]);
   st.setProperty('--lh',S.lh);st.setProperty('--ta',S.ta);st.setProperty('--pbg',t[1]);st.setProperty('--pink',t[2]);st.setProperty('--acc',S.acc);st.setProperty('--fit',S.fit);
   $('#lh').value=S.lh;$('#q').value=S.q;
   $$('#fonts button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.font));$$('#themes button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.theme));
-  $$('#accs button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.acc));$$('#align button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.ta));$$('#fit button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.fit));
+  $$('#accs button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.acc));$$('#align button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.ta));$$('#fit button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.fit));$$('#frame button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.frame));
   $$('#mode button').forEach(b=>b.classList.toggle('on',b.dataset.m===S.mode));$('#fs').value=S.fs;$('#sp').value=S.sp;$('#lang').value=S.lang;
   if(!$('#lang').value){$('#lang').value='en-US';S.lang='en-US'}$('#cd').checked=S.cd}
 $('#mode').onclick=e=>{const b=e.target.closest('button');if(!b)return;const was=listening||!!raf;listen(false);auto(false);$('#mic').classList.remove('on');S.mode=b.dataset.m;saveS();applyS();
@@ -321,7 +329,7 @@ $('#fonts').innerHTML=Object.entries(FONTS).map(([k,f])=>`<button data-v="${k}" 
 $('#themes').innerHTML=Object.entries(THEMES).map(([k,t])=>`<button data-v="${k}"><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${t[1]};border:1px solid #888;vertical-align:-2px;margin-right:6px"></span>${t[0]}</button>`).join('');
 $('#accs').innerHTML=ACCS.map(c=>`<button class="sw" data-v="${c}" style="background:${c}" aria-label="Highlight ${c}"></button>`).join('');
 const pick=(id,key,after)=>$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;S[key]=b.dataset.v;saveS();applyS();paint(true);after&&after()};
-pick('#fonts','font');pick('#themes','theme');pick('#accs','acc');pick('#align','ta');pick('#fit','fit');
+pick('#fonts','font');pick('#themes','theme');pick('#accs','acc');pick('#align','ta');pick('#fit','fit');pick('#frame','frame',()=>{if(stream&&!mr){camOff();camOn()}});
 $('#q').onchange=e=>{S.q=e.target.value;saveS();if(stream&&!mr){camOff();camOn()}};
 $('#zoom').oninput=e=>{S.zoom=+e.target.value;saveS();$('#zv').textContent=S.zoom.toFixed(1)+'\u00d7';const t=stream&&stream.getVideoTracks()[0];if(t)t.applyConstraints({advanced:[{zoom:S.zoom}]}).catch(()=>{})};
 $('#sp').oninput=e=>{S.sp=+e.target.value;saveS()};
@@ -333,7 +341,7 @@ $('#top').onclick=()=>{pos=0;$('#scroll').scrollTop=0;paint(true);$('#setS').cla
  g.addEventListener('pointerdown',e=>{y0=e.clientY;h0=S.ph;g.setPointerCapture(e.pointerId)});
  g.addEventListener('pointermove',e=>{if(!g.hasPointerCapture(e.pointerId))return;S.ph=Math.round(Math.min(72,Math.max(16,h0+(e.clientY-y0)/innerHeight*100)));applyS()});
  g.addEventListener('pointerup',()=>{saveS();paint(true)})}
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&mr)stopTake()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(mr)stopTake();if(rec){const r=rec;rec=null;try{r.abort()}catch(e){}}}else if($('#pv').classList.contains('on')){camOn();if(listening&&!rec)startRec()}});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 renderList();applyS();
 }
