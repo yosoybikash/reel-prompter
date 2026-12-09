@@ -8,38 +8,59 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Prompter">
-<meta name="theme-color" content="#0d0f12">
+<meta name="theme-color" content="#17110e">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800&family=Inter:wght@600&family=Lexend:wght@500&family=Fraunces:opsz,wght@9..144,600&family=Atkinson+Hyperlegible:wght@700&display=swap">
 <style>
-:root{--bg:#0d0f12;--card:#181b20;--line:#2a2e35;--ink:#f4f4f2;--mute:#9aa0a8;--acc:#5ef0c0;--rec:#ff3b30;--fs:30px;--ph:34vh;--ff:Nunito,system-ui,sans-serif;--fw:700;--lh:1.35;--ta:left;--pbg:rgba(16,18,24,.8);--pink:#f6f5f2;--acc-ink:#15161a;--fit:contain;
+:root{--bg:#17110e;--card:#231a15;--card2:#2c211b;--line:#3b2d25;--ink:#fbf1e7;--mute:#bba796;--ui:#ff9f6e;--ui2:#ffc58f;--acc:#ffb38a;--rec:#ff4d3d;--fs:30px;--ph:34vh;--ff:Nunito,system-ui,sans-serif;--fw:700;--lh:1.35;--ta:left;--pbg:rgba(46,28,20,.82);--pink:#fff1e4;--acc-ink:#1f140e;--fit:contain;--serif:Fraunces,Georgia,serif;
 --st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:17px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif}
+body{background:radial-gradient(120% 60% at 85% -10%,rgba(255,140,80,.22),transparent 60%),radial-gradient(90% 50% at -10% 10%,rgba(255,196,120,.10),transparent 60%),var(--bg);background-attachment:fixed}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 .view{display:none;min-height:100%}.view.on{display:block}
 /* library + editor */
-.wrap{max-width:640px;margin:0 auto;padding:calc(var(--st) + 20px) 18px calc(var(--sb) + 28px)}
-h1{font-size:34px;line-height:1.05;margin:8px 0 4px;letter-spacing:-.02em}
-.sub{color:var(--mute);margin:0 0 22px;font-size:15px}
+.wrap{max-width:640px;margin:0 auto;padding:calc(var(--st) + 22px) 18px calc(var(--sb) + 28px)}
+.hello{color:var(--ui2);font-weight:600;font-size:15px;margin:6px 0 0;display:flex;align-items:center;gap:8px}
+h1{font-family:var(--serif);font-weight:600;font-size:38px;line-height:1.05;margin:4px 0 4px;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:0 0 20px;font-size:15px}
+.newc{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:18px;border-radius:22px;background:linear-gradient(135deg,#ff9f6e,#ffc58f);color:#2a170d;box-shadow:0 10px 30px rgba(255,140,80,.25);margin-bottom:12px}
+.newc .plus{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.45);display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:600;line-height:1;flex:none}
+.newc b{display:block;font-size:18px}.newc small{font-size:14px;opacity:.8}
+.tpls{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;margin-bottom:18px;scrollbar-width:none}.tpls::-webkit-scrollbar{display:none}
+.tpls button{flex:none;min-height:40px;padding:0 14px;border-radius:20px;background:var(--card);border:1px solid var(--line);font-size:15px;color:var(--ink)}
+.sec{display:flex;align-items:baseline;justify-content:space-between;margin:6px 2px 10px}
+.sec h2{font-family:var(--serif);font-weight:600;font-size:22px;margin:0}.sec span{color:var(--mute);font-size:14px}
+.search{width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:16px;margin-bottom:12px}
 .list{display:grid;gap:10px}
-.item{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 12px 14px 16px}
+.item{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px 8px 12px 16px;box-shadow:0 4px 18px rgba(0,0,0,.18)}
 .item .t{flex:1;text-align:left;min-height:44px}
 .item b{display:block;font-size:17px}
 .item small{color:var(--mute);font-size:14px;display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.item .meta{color:var(--ui2);font-size:12.5px;margin-top:3px;opacity:.9}
+.go{width:46px;height:46px;border-radius:50%;background:rgba(255,159,110,.16);display:flex;align-items:center;justify-content:center;flex:none}
+.go svg{width:20px;height:20px;fill:var(--ui)}
+.more{width:40px;height:46px;display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:22px;font-weight:800;letter-spacing:1px;flex:none}
 .btn{min-height:46px;padding:0 18px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-weight:600}
-.btn.pri{background:var(--acc);color:#0d0f12;border-color:var(--acc)}
-.btn.bad{color:#ff6b62}
+.btn.pri{background:var(--ui);color:#2a170d;border-color:var(--ui)}
+.btn.bad{color:#ff7a6b}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .grow{flex:1}
 input.ttl,textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:17px}
-textarea{min-height:52vh;resize:vertical;line-height:1.5;margin-top:10px}
-input:focus,textarea:focus,button:focus-visible,select:focus{outline:2px solid var(--acc);outline-offset:2px}
-.empty{color:var(--mute);text-align:center;padding:40px 0}
+input.ttl{font-family:var(--serif);font-weight:600;font-size:22px}
+textarea{min-height:50vh;resize:vertical;line-height:1.55;margin-top:10px}
+.wc{color:var(--mute);font-size:14px;margin-top:8px}
+input:focus,textarea:focus,button:focus-visible,select:focus{outline:2px solid var(--ui);outline-offset:2px}
+.empty{color:var(--mute);text-align:center;padding:34px 10px;border:1px dashed var(--line);border-radius:20px}
 .note{font-size:14px;color:var(--mute);margin-top:22px;line-height:1.5}
+.menu button{display:block;width:100%;text-align:left;min-height:52px;padding:0 6px;font-size:17px;border-bottom:1px solid var(--line)}
+.menu button:last-child{border:0}
+.pick{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:12px 10px;border-radius:14px;min-height:56px}
+.pick.on{background:rgba(255,159,110,.14);box-shadow:inset 0 0 0 1px rgba(255,159,110,.5)}
+.pick b{display:block;font-size:16px}.pick small{color:var(--mute);font-size:13px}
 /* prompter */
 #pv{position:fixed;inset:0;overflow:hidden;background:#000}
 #cam{position:absolute;inset:0;width:100%;height:100%;object-fit:var(--fit);transform:scaleX(-1);background:#000}
@@ -56,7 +77,8 @@ input:focus,textarea:focus,button:focus-visible,select:focus{outline:2px solid v
 #grip{position:absolute;left:50%;bottom:-18px;transform:translateX(-50%);width:80px;height:36px;display:flex;align-items:center;justify-content:center;touch-action:none;z-index:3}
 #grip::after{content:"";width:44px;height:5px;border-radius:3px;background:rgba(255,255,255,.55)}
 #quick{position:absolute;left:12px;top:calc(var(--st) + var(--ph) + 26px);z-index:3;display:flex;gap:8px}
-#quick button{width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.5);font-weight:800;font-size:15px}
+#quick button{width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.5);font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center}
+#quick svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round}
 #chip{position:absolute;right:12px;top:calc(var(--st) + var(--ph) + 32px);z-index:3;display:flex;gap:8px}
 .pill{background:rgba(0,0,0,.55);border-radius:20px;padding:6px 12px;font-size:14px;font-weight:600;display:none}
 .pill.on{display:block}
@@ -66,16 +88,16 @@ input:focus,textarea:focus,button:focus-visible,select:focus{outline:2px solid v
 #bar{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:12px 14px calc(var(--sb) + 14px);background:linear-gradient(transparent,rgba(0,0,0,.65))}
 .seg{display:flex;background:rgba(0,0,0,.55);border-radius:14px;padding:3px;margin:0 auto 14px;max-width:330px}
 .seg button{flex:1;min-height:38px;border-radius:11px;font-size:15px;font-weight:600;color:#ccd}
-.seg button.on{background:#fff;color:#000}
+.seg button.on{background:#fff1e4;color:#2a170d}
 .ctl{display:flex;align-items:center;justify-content:space-between;max-width:420px;margin:0 auto}
 .ic{width:52px;height:52px;border-radius:50%;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
 .ic svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.ic.on{background:var(--acc)}.ic.on svg{stroke:#0d0f12}
+.ic.on{background:var(--acc)}.ic.on svg{stroke:#1f140e}
 #rec{width:78px;height:78px;border-radius:50%;border:4px solid #fff;display:flex;align-items:center;justify-content:center}
 #rec i{width:58px;height:58px;border-radius:50%;background:var(--rec);transition:all .2s}
 #rec.on i{width:30px;height:30px;border-radius:8px}
 #count{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:120px;font-weight:800;z-index:4;text-shadow:0 4px 30px rgba(0,0,0,.6)}
-#toast{position:absolute;left:16px;right:16px;bottom:calc(var(--sb) + 150px);z-index:5;background:rgba(20,22,26,.95);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:15px;display:none}
+#toast{position:absolute;left:16px;right:16px;bottom:calc(var(--sb) + 150px);z-index:5;background:rgba(35,26,21,.96);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:15px;display:none}
 .sheet{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.45);display:none;align-items:flex-end}
 #setS{background:transparent}#setS>div{max-height:58vh;box-shadow:0 -10px 40px rgba(0,0,0,.5)}
 .gh{font-size:13px;color:var(--mute);margin:18px 0 4px;font-weight:600}
@@ -85,8 +107,8 @@ input:focus,textarea:focus,button:focus-visible,select:focus{outline:2px solid v
 .sw{width:42px;height:42px;padding:0!important;border-radius:50%!important}
 .info{font-size:14px;color:var(--mute);padding:8px 0}
 .sheet.on{display:flex}
-.sheet>div{width:100%;max-width:640px;margin:0 auto;background:var(--card);border-radius:22px 22px 0 0;padding:20px 18px calc(var(--sb) + 20px);max-height:92vh;overflow:auto}
-.sheet h2{margin:0 0 14px;font-size:22px}
+.sheet>div{width:100%;max-width:640px;margin:0 auto;background:var(--card);border-top:1px solid var(--line);border-radius:22px 22px 0 0;padding:20px 18px calc(var(--sb) + 20px);max-height:92vh;overflow:auto}
+.sheet h2{margin:0 0 14px;font-size:24px;font-family:var(--serif);font-weight:600}
 .set{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
 .set label{font-size:16px}
 .set input[type=range]{width:55%}
@@ -98,10 +120,14 @@ select{background:var(--bg);border:1px solid var(--line);border-radius:10px;padd
 <body>
 
 <section id="lib" class="view on"><div class="wrap">
+  <p class="hello" id="hello"></p>
   <h1>Reel Prompter</h1>
-  <p class="sub">Your scripts. Tap one to read it while you record.</p>
+  <p class="sub">Pick a saved script to read while you record, or write a new one.</p>
+  <button class="newc" id="new"><span class="plus">+</span><span><b>New script</b><small>Start blank, or pick a starter below</small></span></button>
+  <div class="tpls" id="tpls"></div>
+  <div class="sec"><h2>Saved scripts</h2><span id="cnt"></span></div>
+  <input class="search" id="q2" type="search" placeholder="Search your scripts" style="display:none">
   <div class="list" id="list"></div>
-  <div class="row" style="margin-top:16px"><button class="btn pri grow" id="new">New script</button></div>
   <p class="note" id="hint"></p>
 </div></section>
 
@@ -109,6 +135,7 @@ select{background:var(--bg);border:1px solid var(--line);border-radius:10px;padd
   <div class="row" style="margin-bottom:14px"><button class="btn" id="edBack">Back</button><span class="grow"></span><button class="btn bad" id="edDel">Delete</button></div>
   <input class="ttl" id="edT" placeholder="Title" maxlength="80">
   <textarea id="edX" placeholder="Paste or type your script here"></textarea>
+  <div class="wc" id="wc"></div>
   <div class="row" style="margin-top:12px"><button class="btn pri grow" id="edSave">Save</button><button class="btn" id="edGo">Save and open</button></div>
 </div></section>
 
@@ -116,7 +143,7 @@ select{background:var(--bg);border:1px solid var(--line);border-radius:10px;padd
   <video id="cam" autoplay playsinline muted></video>
   <div id="nocam">Camera is off. Tap the camera button to turn it on.</div>
   <div id="panel"><div id="scroll"><div id="text"></div></div><div id="grip" aria-label="Drag to resize"></div></div>
-  <div id="quick"><button id="aMinus" aria-label="Smaller text">A−</button><button id="aPlus" aria-label="Bigger text">A+</button></div>
+  <div id="quick"><button id="pvList" aria-label="Saved scripts"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button><button id="aMinus" aria-label="Smaller text">A−</button><button id="aPlus" aria-label="Bigger text">A+</button></div>
   <div id="chip"><span class="pill" id="lis">Listening</span><span class="pill" id="tm">0:00</span></div>
   <div id="count"></div>
   <div id="toast"></div>
@@ -161,6 +188,18 @@ select{background:var(--bg);border:1px solid var(--line);border-radius:10px;padd
   <button class="btn pri" style="width:100%;margin-top:8px" id="setClose">Done</button>
 </div></div>
 
+<div class="sheet" id="menuS"><div>
+  <h2 id="menuT"></h2>
+  <div class="menu"><button id="mOpen">Read and record</button><button id="mEdit">Edit</button><button id="mDup">Duplicate</button><button id="mDel" style="color:#ff7a6b">Delete</button><button id="mClose" style="color:var(--mute)">Cancel</button></div>
+</div></div>
+
+<div class="sheet" id="pickS"><div>
+  <h2>Saved scripts</h2>
+  <div id="pickL"></div>
+  <div class="row" style="margin-top:12px"><button class="btn pri grow" id="pkNew">+ New script</button><button class="btn" id="pkEdit">Edit this one</button></div>
+  <button class="btn" style="width:100%;margin-top:10px" id="pkClose">Close</button>
+</div></div>
+
 <div class="sheet" id="outS"><div>
   <h2>Your take</h2>
   <video id="out" controls playsinline></video>
@@ -176,9 +215,10 @@ const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){ret
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let scripts=get('rp.scripts',null);
 if(!scripts){scripts=[{id:'s1',title:'Sample: 3 tips intro',updated:Date.now(),text:"Stop scrolling for a second. Here are three things I wish I knew before I started posting Reels.\n\nOne. Your first two seconds decide everything, so start with the payoff, not the hello.\n\nTwo. Post at the same time every day. Consistency beats perfection.\n\nThree. Talk to one person, not a crowd. Look right here, at the lens, like you're talking to a friend.\n\nFollow for part two."}];put('rp.scripts',scripts)}
-const S=Object.assign({fs:30,ph:34,sp:1.6,mode:'voice',lang:(navigator.language||'en-US'),cd:true,font:'nunito',lh:1.35,ta:'left',theme:'night',acc:'#ffb38a',fit:'contain',frame:'916',q:'1080',zoom:null},get('rp.set',{}));
+const S=Object.assign({fs:30,ph:34,sp:1.6,mode:'voice',lang:(navigator.language||'en-US'),cd:true,font:'nunito',lh:1.35,ta:'left',theme:'ember',acc:'#ffb38a',fit:'contain',frame:'916',q:'1080',zoom:null},get('rp.set',{}));
 const FONTS={nunito:['Rounded','Nunito',800],inter:['Clean','Inter',600],lexend:['Easy read','Lexend',500],fraunces:['Soft serif','Fraunces',600],atkinson:['Bold clear','"Atkinson Hyperlegible"',700]};
-const THEMES={night:['Night','rgba(16,18,24,.8)','#f6f5f2'],plum:['Plum','rgba(58,32,52,.82)','#fff2ea'],ocean:['Ocean','rgba(14,40,58,.8)','#eef8ff'],glass:['Glass','rgba(255,255,255,.14)','#ffffff'],day:['Day','rgba(255,251,246,.93)','#1f1b18']};
+const THEMES={ember:['Ember','rgba(46,28,20,.82)','#fff1e4'],night:['Night','rgba(16,18,24,.8)','#f6f5f2'],plum:['Plum','rgba(58,32,52,.82)','#fff2ea'],ocean:['Ocean','rgba(14,40,58,.8)','#eef8ff'],glass:['Glass','rgba(255,255,255,.14)','#ffffff'],day:['Day','rgba(255,251,246,.93)','#1f1b18']};
+if(!S.warm){if(S.theme==='night')S.theme='ember';S.warm=1;put('rp.set',S)} // one-time move to the warm look
 const ACCS=['#ffb38a','#5ef0c0','#c9b6ff','#ffe066','#ff8fab','#8fd3ff'];
 const saveS=()=>put('rp.set',S);
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -190,21 +230,51 @@ function show(id){$$('.view').forEach(v=>v.classList.toggle('on',v.id===id));doc
 function toast(m,ms=4000){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',ms)}
 
 /* ---------- library ---------- */
+const TPLS=[
+ ['Hook + 3 tips',"Hook + 3 tips","Stop scrolling. Here are three things nobody tells you about [topic].\n\nOne. [First tip, said in one breath.]\n\nTwo. [Second tip. Keep it short.]\n\nThree. [The best one goes last.]\n\nSave this so you don't forget, and follow for more."],
+ ['Story time',"Story time","Last [week], something happened that changed how I think about [topic].\n\n[Set the scene in one or two sentences.]\n\nThen [the moment it turned].\n\nAnd here's what I learned: [the lesson].\n\nTell me in the comments if this has happened to you."],
+ ['Quick tip',"Quick tip","If you [do this thing], try this instead.\n\n[The tip, in plain words.]\n\nIt takes ten seconds and it [the result].\n\nTry it today and let me know."],
+ ['Product or offer',"My offer","This is the thing I wish I had when I started [activity].\n\nIt helps you [main benefit], without [the usual pain].\n\nHere's how it works. [One or two lines.]\n\nThe link is in my bio. Go check it out."]];
+const words=t=>(t.match(/\S+/g)||[]).length;
+const dur=n=>{const s=Math.max(1,Math.round(n/2.5));return s<60?`~${s}s`:`~${Math.floor(s/60)}m ${String(s%60).padStart(2,'0')}s`};
+const ago=t=>{const m=Math.round((Date.now()-t)/6e4);if(m<1)return'just now';if(m<60)return m+'m ago';const h=Math.round(m/60);if(h<24)return h+'h ago';const d=Math.round(h/24);if(d===1)return'yesterday';if(d<7)return d+'d ago';return new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'})};
+const PLAY='<svg viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 001.5.86l10.5-6.5a1 1 0 000-1.72L9.5 4.64A1 1 0 008 5.5z"/></svg>';
 function renderList(){
   scripts.sort((a,b)=>b.updated-a.updated);
-  $('#list').innerHTML=scripts.length?scripts.map(s=>`<div class="item"><button class="t" data-open="${esc(s.id)}"><b>${esc(s.title||'Untitled')}</b><small>${esc(s.text.slice(0,90))}</small></button><button class="btn" data-edit="${esc(s.id)}">Edit</button></div>`).join(''):'<div class="empty">No scripts yet. Tap New script to add one.</div>';
+  const h=new Date().getHours();$('#hello').textContent=(h<5?'Up late':h<12?'Good morning':h<17?'Good afternoon':'Good evening')+'. Ready to record?';
+  const q=$('#q2').value.trim().toLowerCase();$('#q2').style.display=scripts.length>3?'block':'none';
+  const vis=q?scripts.filter(s=>(s.title+' '+s.text).toLowerCase().includes(q)):scripts;
+  $('#cnt').textContent=scripts.length?scripts.length+(scripts.length===1?' script':' scripts'):'';
+  $('#list').innerHTML=vis.length?vis.map(s=>{const n=words(s.text);return `<div class="item"><button class="t" data-open="${esc(s.id)}"><b>${esc(s.title||'Untitled')}</b><small>${esc(s.text.slice(0,90))}</small><div class="meta">${n} words · ${dur(n)} · ${ago(s.updated)}</div></button><button class="go" data-open="${esc(s.id)}" aria-label="Read and record">${PLAY}</button><button class="more" data-more="${esc(s.id)}" aria-label="More options">···</button></div>`}).join('')
+    :`<div class="empty">${q?'No scripts match that search.':'No saved scripts yet.<br>Tap New script above to write your first one.'}</div>`;
   $('#hint').textContent=standalone?'':'Tip: in Safari tap Share, then Add to Home Screen, to open this like an app.';
 }
-$('#list').addEventListener('click',e=>{const o=e.target.closest('[data-open]'),d=e.target.closest('[data-edit]');
-  if(o)openP(scripts.find(s=>s.id===o.dataset.open));if(d)openE(scripts.find(s=>s.id===d.dataset.edit))});
+$('#tpls').innerHTML=TPLS.map((t,i)=>`<button data-tpl="${i}">${esc(t[0])}</button>`).join('');
+$('#tpls').onclick=e=>{const b=e.target.closest('[data-tpl]');if(b){const t=TPLS[+b.dataset.tpl];openE(null,t[1],t[2])}};
+$('#q2').oninput=renderList;
+let menuFor=null;
+$('#list').addEventListener('click',e=>{const o=e.target.closest('[data-open]'),m=e.target.closest('[data-more]');
+  if(o)openP(scripts.find(s=>s.id===o.dataset.open));
+  if(m){menuFor=scripts.find(s=>s.id===m.dataset.more);$('#menuT').textContent=menuFor.title||'Untitled';$('#menuS').classList.add('on')}});
+const closeMenu=()=>{$('#menuS').classList.remove('on');const b=$('#mDel');b.dataset.sure='';b.textContent='Delete'};
+$('#menuS').onclick=e=>{if(e.target.id==='menuS')closeMenu()};
+$('#mClose').onclick=closeMenu;
+$('#mOpen').onclick=()=>{closeMenu();openP(menuFor)};
+$('#mEdit').onclick=()=>{closeMenu();openE(menuFor)};
+$('#mDup').onclick=()=>{scripts.push({id:'s'+Date.now(),title:(menuFor.title||'Untitled')+' (copy)',text:menuFor.text,updated:Date.now()});put('rp.scripts',scripts);closeMenu();renderList()};
+$('#mDel').onclick=()=>{const b=$('#mDel');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete';return}
+  scripts=scripts.filter(s=>s!==menuFor);put('rp.scripts',scripts);closeMenu();renderList()};
 $('#new').onclick=()=>openE(null);
-function openE(s){cur=s;$('#edT').value=s?s.title:'';$('#edX').value=s?s.text:'';$('#edDel').style.visibility=s?'visible':'hidden';show('ed')}
+const wc=()=>{const n=words($('#edX').value);$('#wc').textContent=n?`${n} words · about ${dur(n).slice(1)} to read aloud`:''};
+$('#edX').oninput=wc;
+let edInit='';
+function openE(s,title,text){cur=s;$('#edT').value=s?s.title:(title||'');$('#edX').value=s?s.text:(text||'');$('#edDel').style.visibility=s?'visible':'hidden';edInit=$('#edT').value+'\u0000'+$('#edX').value;wc();show('ed');scrollTo(0,0);if(!s&&!text)setTimeout(()=>$('#edX').focus(),50)}
 function saveE(){const title=$('#edT').value.trim()||'Untitled',text=$('#edX').value.trim();if(!text){$('#edX').focus();return null}
   if(cur){Object.assign(cur,{title,text,updated:Date.now()})}else{cur={id:'s'+Date.now(),title,text,updated:Date.now()};scripts.push(cur)}
   put('rp.scripts',scripts);return cur}
 $('#edSave').onclick=()=>{if(saveE()){renderList();show('lib')}};
 $('#edGo').onclick=()=>{const s=saveE();if(s)openP(s)};
-$('#edBack').onclick=()=>{renderList();show('lib')};
+$('#edBack').onclick=()=>{if($('#edX').value.trim()&&$('#edT').value+'\u0000'+$('#edX').value!==edInit)saveE();renderList();show('lib')}; // keep work instead of losing it
 $('#edDel').onclick=()=>{const b=$('#edDel');if(b.dataset.sure){scripts=scripts.filter(s=>s!==cur);put('rp.scripts',scripts);b.dataset.sure='';b.textContent='Delete';renderList();show('lib')}else{b.dataset.sure=1;b.textContent='Tap again to delete';setTimeout(()=>{b.dataset.sure='';b.textContent='Delete'},3000)}};
 
 /* ---------- script rendering + matching ---------- */
@@ -305,7 +375,15 @@ $('#discard').onclick=()=>{const b=$('#discard');if(!b.dataset.sure){b.dataset.s
 /* ---------- prompter view ---------- */
 async function openP(s){if(!s)return;cur=s;renderText(s.text);applyS();show('pv');paint(true);camOn();
   try{wl=await navigator.wakeLock?.request('screen')}catch(e){}}
-$('#pvBack').onclick=()=>{if(mr)stopTake();listen(false);auto(false);try{wl&&wl.release()}catch(e){}renderList();show('lib')};
+function leaveP(){if(mr)stopTake();listen(false);auto(false);try{wl&&wl.release()}catch(e){}}
+$('#pvBack').onclick=()=>{leaveP();renderList();show('lib')};
+function renderPick(){scripts.sort((a,b)=>b.updated-a.updated);$('#pickL').innerHTML=scripts.map(s=>`<button class="pick${s===cur?' on':''}" data-pk="${esc(s.id)}"><span class="grow"><b>${esc(s.title||'Untitled')}</b><small>${words(s.text)} words · ${dur(words(s.text))}</small></span></button>`).join('')}
+$('#pvList').onclick=()=>{if(mr){toast('Stop recording first, then switch scripts.');return}renderPick();$('#pickS').classList.add('on')};
+$('#pickS').onclick=e=>{if(e.target.id==='pickS')$('#pickS').classList.remove('on')};
+$('#pkClose').onclick=()=>$('#pickS').classList.remove('on');
+$('#pickL').onclick=e=>{const b=e.target.closest('[data-pk]');if(!b)return;const s=scripts.find(x=>x.id===b.dataset.pk);$('#pickS').classList.remove('on');if(s&&s!==cur){listen(false);auto(false);$('#mic').classList.remove('on');cur=s;renderText(s.text);$('#scroll').scrollTop=0;paint(true);toast('Switched to '+(s.title||'Untitled'),2000)}};
+$('#pkNew').onclick=()=>{$('#pickS').classList.remove('on');leaveP();openE(null)};
+$('#pkEdit').onclick=()=>{$('#pickS').classList.remove('on');leaveP();openE(cur)};
 function applyS(){const st=document.documentElement.style,f=FONTS[S.font]||FONTS.nunito,t=THEMES[S.theme]||THEMES.night;
   st.setProperty('--fs',S.fs+'px');st.setProperty('--ph',S.ph+'vh');st.setProperty('--ff',f[1]+',system-ui,sans-serif');st.setProperty('--fw',f[2]);
   st.setProperty('--lh',S.lh);st.setProperty('--ta',S.ta);st.setProperty('--pbg',t[1]);st.setProperty('--pink',t[2]);st.setProperty('--acc',S.acc);st.setProperty('--fit',S.fit);
