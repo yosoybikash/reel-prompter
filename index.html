@@ -135,6 +135,7 @@ select{background:var(--bg);border:1px solid var(--line);border-radius:10px;padd
   <h1>Reel Prompter</h1>
   <p class="sub">Pick a saved script to read while you record, or write a new one.</p>
   <button class="newc" id="new"><span class="plus">+</span><span><b>New script</b><small>Start blank, or pick a starter below</small></span></button>
+  <button class="btn" id="pasteNew" style="width:100%;margin-bottom:12px">Paste a script from the clipboard</button>
   <div class="tpls" id="tpls"></div>
   <div class="sec"><h2>Saved scripts</h2><span id="cnt"></span></div>
   <input class="search" id="q2" type="search" placeholder="Search your scripts" style="display:none">
@@ -439,7 +440,16 @@ $('#top').onclick=()=>{pos=0;$('#scroll').scrollTop=0;paint(true);$('#setS').cla
  g.addEventListener('pointerup',()=>{saveS();paint(true)})}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(mr)stopTake();if(rec){const r=rec;rec=null;try{r.abort()}catch(e){}}}else if($('#pv').classList.contains('on')){camOn();if(listening&&!rec)startRec()}});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-renderList();applyS();
+/* ---------- scripts sent from Reel planner (#import=...) or pasted ---------- */
+function importHash(){const m=location.hash.match(/^#import=(.+)$/);if(!m)return;history.replaceState(null,'',location.pathname+location.search);
+  try{const d=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1]).replace(/-/g,'+').replace(/_/g,'/')))));
+    const title=String(d.title||'Untitled').slice(0,80),text=String(d.text||'').trim();if(!text)return;
+    let s=scripts.find(x=>x.title===title&&x.text===text);
+    if(!s){s={id:'s'+Date.now(),title,text,updated:Date.now()};scripts.push(s);put('rp.scripts',scripts)}
+    renderList();openE(s)}catch(e){}}
+$('#pasteNew').onclick=async()=>{try{const t=(await navigator.clipboard.readText()).trim();if(t){openE(null,'',t);return}}catch(e){}openE(null)};
+addEventListener('hashchange',importHash);
+renderList();applyS();importHash();
 }
 </script>
 </body>
